@@ -96,7 +96,7 @@ This notebook chains both patterns into one pipeline:
 2. **Reflect:** a second call reviews the draft's strengths, limitations, suggestions, and opportunities, then rewrites it.
 3. **Publish:** a third call converts the report to HTML.
 
-> **Known issue:** in the current version, search results and report text aren't passed correctly between steps, so the saved report is generic rather than based on the sources found.
+> **Note:** the saved outputs are from an earlier version of the code, where search results and report text weren't passed between steps, so the saved report is generic. The code has since been fixed; re-run the notebook to see updated results.
 
 ## Models
 
