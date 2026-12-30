@@ -8,6 +8,7 @@ Hands-on notebooks showing design patterns for LLM agents. Each one includes its
 | Reflection | [SQL generation](02-reflection-sql-generation.ipynb) | Writes a SQL query, checks its results, and corrects it |
 | Tool use | [Turning functions into tools](03-tool-use-python-functions.ipynb) | Chooses and calls Python functions to complete a request |
 | Tool use | [Email assistant](04-tool-use-email-assistant.ipynb) | Searches, sends, and deletes emails in a simulated inbox |
+| Tool use + reflection | [Research agent](05-tool-use-and-reflection-research-agent.ipynb) | Searches for sources, drafts a report, reviews it, and formats it as HTML |
 
 ## Reflection
 
@@ -85,6 +86,18 @@ The agent manages a simulated inbox, so no real emails are sent. In the saved ru
 
 The tools you provide set the limits of what the agent can do. The prompt also tells it never to ask for confirmation, which is fine for a test inbox but risky with a real one.
 
+## Combining tool use and reflection
+
+### Research agent
+
+This notebook chains both patterns into one pipeline:
+
+1. **Research:** the model calls arXiv and Tavily web search, then drafts a report.
+2. **Reflect:** a second call reviews the draft's strengths, limitations, suggestions, and opportunities, then rewrites it.
+3. **Publish:** a third call converts the report to HTML.
+
+> **Known issue:** in the current version, search results and report text aren't passed correctly between steps, so the saved report is generic rather than based on the sources found.
+
 ## Models
 
 | Notebook | Models used |
@@ -93,6 +106,7 @@ The tools you provide set the limits of what the agent can do. The prompt also t
 | SQL generation | `gpt-4.1` (generation and reflection) |
 | Turning functions into tools | `gpt-4o` (first examples), `gpt-6-luna` (multiple tools) |
 | Email assistant | `gpt-4.1` (follow-up example), `gpt-6-luna` (delete examples) |
+| Research agent | `gpt-4o` (research and HTML), `gpt-4o-mini` (reflection) |
 
 You can swap in other models. Results vary between runs.
 
@@ -124,6 +138,7 @@ Some files from the original course labs are **not included in this repository**
 | 02 SQL generation | its own `utils.py` (which also creates `products.db`) | `pandas`, `tabulate`, `python-dotenv`, `aisuite` |
 | 03 Turning functions into tools | `dl_logo.jpg` (for the QR code examples) | `aisuite`, `python-dotenv`, `requests`, `qrcode`, `pillow` |
 | 04 Email assistant | the simulated email server, with its address set as `M3_EMAIL_SERVER_API_URL` | `aisuite`, `python-dotenv`, `requests`, `pandas` |
+| 05 Research agent | `research_tools.py`, `unittests.py`, and a Tavily API key | `openai`, `python-dotenv` |
 
 Run notebooks 01 and 02 in separate folders, each with its own `utils.py`. You will also need Jupyter, Python 3 (all were saved with 3.11), and an API key for each model provider you use. Keep keys in a local `.env` file and don't commit it.
 
@@ -131,4 +146,4 @@ Run notebooks 01 and 02 in separate folders, each with its own `utils.py`. You w
 
 ## Credits
 
-Based on ungraded labs from Modules 2 and 3 of DeepLearning.AI's **Agentic AI** course, taught by Andrew Ng.
+Based on labs from Modules 2 and 3 of DeepLearning.AI's **Agentic AI** course, taught by Andrew Ng.
