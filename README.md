@@ -4,9 +4,9 @@ Hands-on notebooks showing design patterns for LLM agents. Each one includes its
 
 | Pattern | Notebook | What the agent does |
 |---|---|---|
-| Reflection | [Reflective Agent for Data visualization](Reflective%20Agent%20for%20Data%20visualization.ipynb) | Creates a chart, critiques the image, and redraws it |
-| Reflection | [SQL generation (`M2_UGL_2.ipynb`)](M2_UGL_2.ipynb) | Writes a SQL query, checks its results, and corrects it |
-| Tool use | [Turning functions into tools (`M3_UGL_1.ipynb`)](M3_UGL_1.ipynb) | Chooses and calls Python functions to complete a request |
+| Reflection | [Data visualization](01-reflection-data-visualization.ipynb) | Creates a chart, critiques the image, and redraws it |
+| Reflection | [SQL generation](02-reflection-sql-generation.ipynb) | Writes a SQL query, checks its results, and corrects it |
+| Tool use | [Turning functions into tools](03-tool-use-python-functions.ipynb) | Chooses and calls Python functions to complete a request |
 
 ## Reflection
 
