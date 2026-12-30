@@ -7,6 +7,7 @@ Hands-on notebooks showing design patterns for LLM agents. Each one includes its
 | Reflection | [Data visualization](01-reflection-data-visualization.ipynb) | Creates a chart, critiques the image, and redraws it |
 | Reflection | [SQL generation](02-reflection-sql-generation.ipynb) | Writes a SQL query, checks its results, and corrects it |
 | Tool use | [Turning functions into tools](03-tool-use-python-functions.ipynb) | Chooses and calls Python functions to complete a request |
+| Tool use | [Email assistant](04-tool-use-email-assistant.ipynb) | Searches, sends, and deletes emails in a simulated inbox |
 
 ## Reflection
 
@@ -50,7 +51,11 @@ Run it end to end with `run_sql_workflow(...)`.
 
 ## Tool use
 
-The agent is given Python functions and decides which to call, with what arguments, and in what order. The notebook shows two ways to set this up with [`aisuite`](https://github.com/andrewyng/aisuite):
+The agent is given Python functions and decides which to call, with what arguments, and in what order.
+
+### Turning functions into tools
+
+The notebook shows two ways to give a model tools with [`aisuite`](https://github.com/andrewyng/aisuite):
 
 - **Automatic:** pass the functions directly, and `aisuite` builds the tool definitions from their docstrings and runs the calls.
 - **Manual:** write the tool schema yourself, run the requested function, and send the result back to the model.
@@ -68,6 +73,18 @@ In the final example, one prompt asks for a QR code and a note with the current 
 
 It fetched the weather before writing the note that needed it.
 
+### Email assistant
+
+The agent manages a simulated inbox, so no real emails are sent. In the saved run:
+
+| Request | Tools called |
+|---|---|
+| Check for unread emails from the boss, mark them as read, and send a polite follow-up | `search_unread_from_sender` → `mark_email_as_read` → `send_email` |
+| Delete Alice's email, **without** the `delete_email` tool | `search_emails`, then the agent said it couldn't delete emails |
+| Delete Alice's email, **with** the `delete_email` tool | `search_emails` → `delete_email` |
+
+The tools you provide set the limits of what the agent can do. The prompt also tells it never to ask for confirmation, which is fine for a test inbox but risky with a real one.
+
 ## Models
 
 | Notebook | Models used |
@@ -75,20 +92,40 @@ It fetched the weather before writing the note that needed it.
 | Data visualization | `gpt-4o-mini` (generation), `gpt-6-luna` (reflection) |
 | SQL generation | `gpt-4.1` (generation and reflection) |
 | Turning functions into tools | `gpt-4o` (first examples), `gpt-6-luna` (multiple tools) |
+| Email assistant | `gpt-4.1` (follow-up example), `gpt-6-luna` (delete examples) |
 
 You can swap in other models. Results vary between runs.
 
+## Supporting files
+
+Helper modules are in [`supporting_files/`](supporting_files):
+
+| File | Used by | Purpose |
+|---|---|---|
+| `display_functions.py` | Notebooks 03 and 04 | Shows each tool call and response in a readable format |
+| `email_tools.py` | Notebook 04 | The email functions given to the agent |
+| `utils.py` | Notebook 04 only | Display helpers and tests for the email service |
+
+Notebooks 01 and 02 import a **different** `utils.py` from their own labs. The one here won't work for them.
+
 ## Running the notebooks
 
-You need supporting files from the original course labs that are **not included in this repository**:
+Start Jupyter from the repository root with the helper folder on Python's path, so that the imports work:
 
-| Notebook | Files needed | Main packages |
+```bash
+PYTHONPATH=supporting_files jupyter lab
+```
+
+Some files from the original course labs are **not included in this repository**:
+
+| Notebook | Still needed | Main packages |
 |---|---|---|
-| Data visualization | its `utils.py`, `coffee_sales.csv` | `pandas`, `matplotlib` |
-| SQL generation | its `utils.py` (which also creates `products.db`) | `pandas`, `tabulate`, `python-dotenv`, `aisuite` |
-| Turning functions into tools | `display_functions.py`, `dl_logo.jpg` | `aisuite`, `python-dotenv`, `requests`, `qrcode`, `pillow` |
+| 01 Data visualization | its own `utils.py`, `coffee_sales.csv` | `pandas`, `matplotlib` |
+| 02 SQL generation | its own `utils.py` (which also creates `products.db`) | `pandas`, `tabulate`, `python-dotenv`, `aisuite` |
+| 03 Turning functions into tools | `dl_logo.jpg` (for the QR code examples) | `aisuite`, `python-dotenv`, `requests`, `qrcode`, `pillow` |
+| 04 Email assistant | the simulated email server, with its address set as `M3_EMAIL_SERVER_API_URL` | `aisuite`, `python-dotenv`, `requests`, `pandas` |
 
-The first two notebooks each expect their own lab's `utils.py`, so run them in separate folders. You will also need Jupyter, Python 3 (all were saved with 3.11), any other packages the helper files import, and an API key for each model provider you use.
+Run notebooks 01 and 02 in separate folders, each with its own `utils.py`. You will also need Jupyter, Python 3 (all were saved with 3.11), and an API key for each model provider you use. Keep keys in a local `.env` file and don't commit it.
 
 > **Note:** these notebooks run LLM-generated Python and SQL, and let a model write files and call web services. Run them in an isolated environment, and don't point them at a database you care about. The weather tool sends your IP address to ipinfo.io and your approximate location to Open-Meteo.
 
